@@ -5,17 +5,19 @@ export async function getStaticPaths({ paginate }) {
   const result = await respuesta.json(); // 30 usuarios
   const usuarios = await result.users;
 
+  // Te crea un objeto llamado "page" con la info de la API y lo necesario para paginar.
   return paginate(usuarios, { pageSize: 10 });
-
-  const { page } = Astro.props;
 }
+
+const { page } = Astro.props;
+console.log(page)
 ---
 
 <style>
-	section {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-	}
+  section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
 </style>
 
 <html lang="en">
@@ -30,25 +32,30 @@ export async function getStaticPaths({ paginate }) {
   <body>
     <h1></h1>
 
-	<section>
-		{
-			usuarios.map(function(usuario) {
-				return (
-					<div>
-						<h2>{usuario.firstName} {usuario.lastName}</h2>
-						<ul>
-							<li>{usuario.phone}</li>
-							<li><a href={`mailto:${usuario.email}`}></a>{usuario.email}</li>
-						</ul>
-						<a href={`/usuario/${usuario.id}`}>Ver más</a>
-					</div>
-				)
-			})
-		}
-	</section>
+    <section>
+      {
+        page.data.map(function (usuario) {
+          return (
+            <div>
+              <h2>
+                {usuario.firstName} {usuario.lastName}
+              </h2>
+              <ul>
+                <li>{usuario.phone}</li>
+                <li>
+                  <a href={`mailto:${usuario.email}`} />
+                  {usuario.email}
+                </li>
+              </ul>
+              <a href={`/usuario/${usuario.id}`}>Ver más</a>
+            </div>
+          );
+        })
+      }
+    </section>
 
     <nav>
-	<!-- {  page.url.prev ? <a href={page.url.prev}>Anterior</a> : ""} -->
+      <!-- {  page.url.prev ? <a href={page.url.prev}>Anterior</a> : ""} -->
       {page.url.prev && <a href={page.url.prev}>Anterior</a>}
 
       <span>

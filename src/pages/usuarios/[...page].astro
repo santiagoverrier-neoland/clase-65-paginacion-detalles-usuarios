@@ -1,0 +1,68 @@
+---
+export async function getStaticPaths({ paginate }) {
+  // API
+  const respuesta = await fetch("https://dummyjson.com/users");
+  const result = await respuesta.json(); // 30 usuarios
+  const usuarios = await result.users;
+
+  // Te crea un objeto llamado "page" con la info de la API y lo necesario para paginar.
+  return paginate(usuarios, { pageSize: 10 });
+}
+
+const { page } = Astro.props;
+console.log(page)
+---
+
+<style>
+  section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+</style>
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Astro</title>
+  </head>
+  <body>
+    <h1></h1>
+
+    <section>
+      {
+        page.data.map(function (usuario) {
+          return (
+            <div>
+              <h2>
+                {usuario.firstName} {usuario.lastName}
+              </h2>
+              <ul>
+                <li>{usuario.phone}</li>
+                <li>
+                  <a href={`mailto:${usuario.email}`} />
+                  {usuario.email}
+                </li>
+              </ul>
+              <a href={`/usuario/${usuario.id}`}>Ver más</a>
+            </div>
+          );
+        })
+      }
+    </section>
+
+    <nav>
+      <!-- {  page.url.prev ? <a href={page.url.prev}>Anterior</a> : ""} -->
+      {page.url.prev && <a href={page.url.prev}>Anterior</a>}
+
+      <span>
+        Página {page.currentPage} de {page.lastPage}
+      </span>
+
+      {page.url.next && <a href={page.url.next}>Siguiente</a>}
+    </nav>
+  </body>
+</html>
