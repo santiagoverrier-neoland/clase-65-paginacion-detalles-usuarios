@@ -5,12 +5,21 @@ export async function getStaticPaths({ paginate }) {
   const result = await respuesta.json(); // 30 usuarios
   const usuarios = await result.users;
 
-  // Te crea un objeto llamado "page" con la info de la API y lo necesario para paginar.
-  return paginate(usuarios, { pageSize: 10 });
+  return usuarios.map(function (usuario) {
+    // la función va a devolver información para la página, por un lado, va a tomar de la RUTA (ej: /usuarios/1)
+    // y lo usará para extraer la información del usuario traido por la API
+    return {
+      params: {
+        id: usuario.id.toString(),
+      },
+      props: {
+        usuario,
+      },
+    };
+  });
 }
 
-const { page } = Astro.props;
-console.log(page)
+const { usuario } = Astro.props;
 ---
 
 <style>
@@ -27,42 +36,11 @@ console.log(page)
     <link rel="icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width" />
     <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
+    <title>{usuario.firstName}</title>
   </head>
   <body>
-    <h1></h1>
+    <h1>{usuario.firstName} {usuario.lastName}</h1>
 
-    <section>
-      {
-        page.data.map(function (usuario) {
-          return (
-            <div>
-              <h2>
-                {usuario.firstName} {usuario.lastName}
-              </h2>
-              <ul>
-                <li>{usuario.phone}</li>
-                <li>
-                  <a href={`mailto:${usuario.email}`} />
-                  {usuario.email}
-                </li>
-              </ul>
-              <a href={`/usuario/${usuario.id}`}>Ver más</a>
-            </div>
-          );
-        })
-      }
-    </section>
-
-    <nav>
-      <!-- {  page.url.prev ? <a href={page.url.prev}>Anterior</a> : ""} -->
-      {page.url.prev && <a href={page.url.prev}>Anterior</a>}
-
-      <span>
-        Página {page.currentPage} de {page.lastPage}
-      </span>
-
-      {page.url.next && <a href={page.url.next}>Siguiente</a>}
-    </nav>
+    <p>Aquí estaría la información completa del usuario...</p>
   </body>
 </html>
