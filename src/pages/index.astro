@@ -1,17 +1,71 @@
 ---
+// TODO EL CÓDIGO JS DE AQUÍ, SE EJECUTA EN EL SERVIDOR
+// API
+const respuesta = await fetch("https://dummyjson.com/users");
+const datos = await respuesta.json();
+
 
 ---
 
 <html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Astro</title>
+  </head>
+  <body>
+    <h1>Nuestros usuarios</h1>
+
+    <ol>
+		<!-- condicional -->
+      {
+        datos.users.length > 0
+          ? datos.users.map(function (usuario) {
+              return (
+                <li>
+                  {usuario.firstName} {usuario.lastName}
+                </li>
+              );
+            })
+          : "No hay usuarios"
+      }
+    </ol>
+
+	<input type="number" placeholder="Indicar edad">
+	<button>Ver usuarios jóvenes</button>
+
+	<h2>Jóvenes</h2>
+
+	<ul id="jovenes">
+
+	
+	</ul>
+
+	<script>
+		const listado = document.querySelector("#jovenes")
+		const boton = document.querySelector("button")
+
+		boton.addEventListener("click", async function() {
+
+			const edad = document.querySelector("input").value
+			// ej 30
+			
+			const respuesta = await fetch("https://dummyjson.com/users");
+			const datos = await respuesta.json();
+			let jovenes = datos.users.filter(function (usuario) {
+				return usuario.age <= edad; // según lo que el usuario haya ingresado
+			});
+
+			let html = ""
+			for (let joven of jovenes) {
+				html += `<li>${joven.firstName} ${joven.lastName}</li>` 
+			}
+			listado.innerHTML = html
+		})
+
+	</script>
+  </body>
 </html>

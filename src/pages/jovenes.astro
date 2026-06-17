@@ -1,0 +1,42 @@
+---
+// TODO EL CÓDIGO JS DE AQUÍ, SE EJECUTA EN EL SERVIDOR
+// API
+const respuesta = await fetch("https://dummyjson.com/users");
+const datos = await respuesta.json();
+
+// Pre-filtro
+let jovenes = datos.users.filter(function (usuario) {
+  return usuario.age <= 30;
+});
+---
+
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>Astro</title>
+  </head>
+  <body>
+    <h1>Nuestros jóvenes de la empresa</h1>
+
+    <ol>
+		<!-- condicional -->
+      {
+        jovenes.length > 0
+          ? jovenes.map(function (usuario) {
+              return (
+                <li>
+                  {usuario.firstName} {usuario.lastName}
+                </li>
+              );
+            })
+          : "No hay usuarios"
+      }
+    </ol>
+  </body>
+</html>
+
